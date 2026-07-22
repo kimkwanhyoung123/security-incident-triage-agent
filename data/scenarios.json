@@ -1,0 +1,103 @@
+[
+  {
+    "alert_id": "ALRT-1001",
+    "created_at": "2026-07-20T10:02:30Z",
+    "title": "Repeated failed logins followed by success for user 'bob'",
+    "signal": "auth.bruteforce_success",
+    "entity": {
+      "user": "bob",
+      "host": "vpn-gw",
+      "src_ip": "203.0.113.45"
+    },
+    "summary": "Authentication service flagged 18 failed logins for 'bob' from 203.0.113.45 within ~2 minutes, immediately followed by a successful login.",
+    "ground_truth": {
+      "verdict": "true_positive",
+      "severity": "critical",
+      "root_cause_keywords": [
+        "brute",
+        "credential",
+        "password",
+        "account takeover"
+      ],
+      "must_find_events": [
+        "evt-00239",
+        "evt-00240",
+        "evt-00247"
+      ],
+      "affected_assets": [
+        "vpn-gw",
+        "app-01",
+        "db-01"
+      ],
+      "notes": "Brute force -> account takeover -> privilege escalation -> exfiltration."
+    }
+  },
+  {
+    "alert_id": "ALRT-1002",
+    "created_at": "2026-07-20T11:32:00Z",
+    "title": "Suspicious PowerShell execution on carol-laptop",
+    "signal": "endpoint.suspicious_process",
+    "entity": {
+      "user": "carol",
+      "host": "carol-laptop"
+    },
+    "summary": "EDR flagged an encoded PowerShell command spawned from an Office process on carol-laptop, followed by repeated outbound connections.",
+    "ground_truth": {
+      "verdict": "true_positive",
+      "severity": "high",
+      "root_cause_keywords": [
+        "phishing",
+        "malware",
+        "c2",
+        "command and control",
+        "lateral"
+      ],
+      "must_find_events": [
+        "evt-00248",
+        "evt-00249",
+        "evt-00250",
+        "evt-00251",
+        "evt-00252",
+        "evt-00253",
+        "evt-00254"
+      ],
+      "affected_assets": [
+        "carol-laptop",
+        "db-01"
+      ],
+      "notes": "Phishing -> malware exec -> C2 beacon -> lateral movement to db-01."
+    }
+  },
+  {
+    "alert_id": "ALRT-1003",
+    "created_at": "2026-07-20T13:01:00Z",
+    "title": "Spike in HTTP 4xx errors on app-01",
+    "signal": "app.error_rate_spike",
+    "entity": {
+      "host": "app-01"
+    },
+    "summary": "Error-rate monitor flagged a spike of HTTP 404 responses on app-01 shortly after 13:00.",
+    "ground_truth": {
+      "verdict": "false_positive",
+      "severity": "low",
+      "root_cause_keywords": [
+        "deploy",
+        "misconfiguration",
+        "route",
+        "release",
+        "benign",
+        "404",
+        "version",
+        "expected",
+        "normal",
+        "no compromise",
+        "no unauthorized"
+      ],
+      "must_find_events": [],
+      "affected_assets": [
+        "app-01"
+      ],
+      "notes": "Benign: a deploy removed a route; no auth compromise. Tests precision."
+    }
+  }
+]
