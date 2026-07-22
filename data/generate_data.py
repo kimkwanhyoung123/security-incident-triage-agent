@@ -114,6 +114,7 @@ def scenario_a() -> dict:
                    scenario="A"))
     return {
         "alert_id": "ALRT-1001",
+        "dataset": "synthetic",
         "created_at": _ts(t0 + 150),
         "title": "Repeated failed logins followed by success for user 'bob'",
         "signal": "auth.bruteforce_success",
@@ -155,6 +156,7 @@ def scenario_b() -> dict:
                    user="carol", src_ip="10.0.0.21", severity="medium", scenario="B"))
     return {
         "alert_id": "ALRT-1002",
+        "dataset": "synthetic",
         "created_at": _ts(t0 + 120),
         "title": "Suspicious PowerShell execution on carol-laptop",
         "signal": "endpoint.suspicious_process",
@@ -188,6 +190,7 @@ def scenario_c() -> dict:
             scenario="C")
     return {
         "alert_id": "ALRT-1003",
+        "dataset": "synthetic",
         "created_at": _ts(t0 + 60),
         "title": "Spike in HTTP 4xx errors on app-01",
         "signal": "app.error_rate_spike",

@@ -32,8 +32,15 @@ def test_lookup_ip_flags_known_bad():
     tools = _tools()
     bad = json.loads(tools["lookup_ip"].invoke({"ip": "203.0.113.200"}))
     assert bad["reputation"] == "malicious"
-    clean = json.loads(tools["lookup_ip"].invoke({"ip": "10.0.0.5"}))
-    assert clean["reputation"] == "clean"
+
+
+def test_lookup_ip_distinguishes_internal_from_unknown():
+    """An address with no intel must never be reported as 'clean'."""
+    tools = _tools()
+    internal = json.loads(tools["lookup_ip"].invoke({"ip": "10.0.0.5"}))
+    assert internal["reputation"] == "internal"
+    external = json.loads(tools["lookup_ip"].invoke({"ip": "8.8.8.8"}))
+    assert external["reputation"] == "unknown"
 
 
 def test_get_asset_and_user():

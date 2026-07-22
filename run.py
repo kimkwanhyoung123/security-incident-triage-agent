@@ -34,7 +34,13 @@ VERDICT_COLOR = {"true_positive": "bold red", "false_positive": "green",
 
 
 def load_scenarios() -> list[dict]:
-    return json.loads(config.scenarios_path.read_text(encoding="utf-8"))
+    scenarios = json.loads(config.scenarios_path.read_text(encoding="utf-8"))
+    for s in scenarios:
+        s.setdefault("dataset", "synthetic")
+    public = config.public_dir / "scenarios_public.json"
+    if public.exists():
+        scenarios += json.loads(public.read_text(encoding="utf-8"))
+    return scenarios
 
 
 def print_report(alert: dict, report: TriageReport, tracer: RunTracer) -> None:
@@ -101,15 +107,23 @@ def main() -> None:
     if args.list:
         table = Table(title="Available alerts", header_style="bold")
         table.add_column("alert_id")
+        table.add_column("dataset")
         table.add_column("title")
         for s in scenarios:
-            table.add_row(s["alert_id"], s["title"])
+            table.add_row(s["alert_id"], s["dataset"], s["title"])
         console.print(table)
         return
 
-    store = LogStore(config.logs_path)
-    console.print(f"[dim]Loaded {len(store)} events · model={config.ollama_model}[/]")
-    agent = TriageAgent(store)
+    console.print(f"[dim]model={config.ollama_model}[/]")
+    agents: dict[str, TriageAgent] = {}
+
+    def agent_for(dataset: str) -> TriageAgent:
+        if dataset not in agents:
+            path = config.dataset_logs_path(dataset)
+            store = LogStore(path)
+            console.print(f"[dim]Loaded {len(store)} events from {path.name}[/]")
+            agents[dataset] = TriageAgent(store)
+        return agents[dataset]
 
     if args.all:
         targets = list(alerts.values())
@@ -125,7 +139,7 @@ def main() -> None:
     for s in targets:
         alert = {k: s[k] for k in
                  ("alert_id", "created_at", "title", "signal", "entity", "summary")}
-        triage_alert(agent, alert)
+        triage_alert(agent_for(s["dataset"]), alert)
 
 
 if __name__ == "__main__":

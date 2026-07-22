@@ -12,3 +12,7 @@ venv/
 # Agent run traces (generated)
 /runs/*.json
 !/runs/.gitkeep
+
+# Public log datasets: fetched + derived locally, never redistributed here.
+# Reproduce with data/download_public_logs.py && data/build_public_scenarios.py
+/data/public/
